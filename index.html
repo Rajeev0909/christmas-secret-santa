@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Secret Santa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --pine-950: #071912;
+    --pine-900: #0d281d;
+    --card-bg: rgba(15, 42, 31, 0.92);
+    --card-border: rgba(230, 180, 76, 0.28);
+    --cream: #fdf7ec;
+    --muted: #b9ccb9;
+    --red: #c92a37;
+    --red-hover: #df3745;
+    --green: #1e7d4f;
+    --green-hover: #25945e;
+    --gold: #f0c259;
+    --gold-soft: rgba(240, 194, 89, 0.14);
+    --input-bg: rgba(7, 25, 18, 0.72);
+    --line: rgba(255, 255, 255, 0.11);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(201, 42, 55, 0.24), transparent 42%),
+      radial-gradient(circle at 82% 18%, rgba(240, 194, 89, 0.16), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(30, 125, 79, 0.26), transparent 55%),
+      linear-gradient(165deg, var(--pine-950), var(--pine-900) 55%, #091d15);
+    color: var(--cream);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .lights {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 8px;
+    height: 28px;
+    overflow: hidden;
+    border-top: 2px solid rgba(255, 255, 255, 0.18);
+  }
+  .bulb {
+    width: 10px;
+    height: 14px;
+    border-radius: 50% 50% 45% 45%;
+    margin-top: 4px;
+    position: relative;
+    animation: twinkle 2.2s infinite ease-in-out alternate;
+  }
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 2px;
+    width: 6px;
+    height: 5px;
+    background: #2f3b35;
+    border-radius: 2px;
+  }
+  .bulb:nth-child(4n+1) { background: #ff4d5a; box-shadow: 0 0 12px #ff4d5a; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ffd15c; box-shadow: 0 0 12px #ffd15c; animation-delay: 0.5s; }
+  .bulb:nth-child(4n+3) { background: #46e08b; box-shadow: 0 0 12px #46e08b; animation-delay: 1s; }
+  .bulb:nth-child(4n+4) { background: #62c6ff; box-shadow: 0 0 12px #62c6ff; animation-delay: 1.5s; }
+  @keyframes twinkle {
+    0% { opacity: 0.45; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.06); }
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 12px 16px 48px;
+  }
+
+  header { text-align: center; margin-bottom: 18px; }
+  .badge-xmas {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(240, 194, 89, 0.35);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--cream);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .note-pill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--gold);
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px);
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--gold);
+  }
+
+  label.lbl {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  label.lbl:first-child { margin-top: 0; }
+
+  input, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--cream);
+    background: var(--input-bg);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 11px 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus { border-color: var(--gold); }
+  input::placeholder, textarea::placeholder { color: rgba(185, 204, 185, 0.55); }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .row input { flex: 1; min-width: 0; }
+
+  button, a.btn {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #fff;
+    background: var(--red);
+    transition: transform 0.08s, background 0.15s, opacity 0.15s;
+  }
+  button:hover, a.btn:hover { background: var(--red-hover); }
+  button:active, a.btn:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn-green { background: var(--green); }
+  .btn-green:hover { background: var(--green-hover); }
+  .btn-gold { background: var(--gold); color: #1d1505; }
+  .btn-gold:hover { background: #f6cd6d; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: var(--cream);
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+  .full { width: 100%; margin-top: 12px; }
+
+  .msg { min-height: 18px; font-size: 13px; margin: 8px 0 0; color: #ff8c94; }
+  .msg.ok { color: #75eab0; }
+  .err-banner {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(201, 42, 55, 0.24);
+    border: 1px solid rgba(255, 115, 126, 0.65);
+    color: #ffd3d6;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .muted { color: var(--muted); font-size: 13px; }
+  .hide { display: none !important; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .chip button {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(201, 42, 55, 0.75);
+  }
+
+  .link-box {
+    background: var(--input-bg);
+    border: 1px dashed rgba(240, 194, 89, 0.5);
+    border-radius: 12px;
+    padding: 12px;
+    word-break: break-all;
+    font-size: 12px;
+    color: var(--gold);
+    margin: 10px 0;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .prog-wrap { margin: 10px 0 14px; }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .prog-bar {
+    height: 9px;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--red), var(--gold), #39c97b);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .name-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .name-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+    padding: 13px 12px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    font-weight: 600;
+    width: 100%;
+  }
+  .name-card:hover {
+    background: rgba(240, 194, 89, 0.14);
+    border-color: rgba(240, 194, 89, 0.55);
+  }
+  .name-card.drawn {
+    background: rgba(30, 125, 79, 0.16);
+    border-color: rgba(70, 224, 139, 0.25);
+  }
+  .name-card .pname { font-size: 15px; word-break: break-word; }
+  .name-card .pstat { font-size: 11px; font-weight: 600; color: var(--gold); }
+  .name-card.drawn .pstat { color: #7ee8ae; }
+
+  .reveal-box { text-align: center; padding: 16px 8px 8px; }
+  .gift-icon {
+    font-size: 56px;
+    display: inline-block;
+    animation: bounceGift 1.8s infinite ease-in-out;
+  }
+  @keyframes bounceGift {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-3deg); }
+  }
+  .target-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 12px 0;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: rgba(240, 194, 89, 0.1);
+    border: 1px solid rgba(240, 194, 89, 0.35);
+    word-break: break-word;
+    letter-spacing: 0.02em;
+  }
+  .pin-input {
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 0.35em;
+    font-weight: 700;
+    max-width: 190px;
+    margin: 10px auto 0;
+    display: block;
+  }
+
+  .admin-list { list-style: none; padding: 0; margin: 12px 0 0; }
+  .admin-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-list li:last-child { border-bottom: 0; }
+  .status-tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+  }
+  .status-tag.done { background: rgba(30, 125, 79, 0.35); color: #84f2b5; }
+  .mini-btn { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  .banner-saved {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(240, 194, 89, 0.14);
+    border: 1px solid rgba(240, 194, 89, 0.4);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: rgba(185, 204, 185, 0.65);
+  }
+  footer a { color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bulb, .gift-icon { animation: none; }
+    #snow { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+</div>
+
+<main>
+  <header>
+    <div class="badge-xmas">🎄 Merry Christmas 🎄</div>
+    <h1 id="pageTitle">🎅 Christmas Secret Santa</h1>
+    <p class="sub" id="pageSub">One shared link for everyone. Pick your name &amp; draw once!</p>
+    <div class="note-pill hide" id="eventNotePill"></div>
+  </header>
+
+  <!-- VIEW 1: ADMIN CREATE ROOM -->
+  <section id="createView" class="hide">
+    <div class="card">
+      <h2>🎁 Host a Christmas Secret Santa</h2>
+      <p class="muted" style="margin-top:0">
+        Add everyone’s name below. You will get <strong>one single link</strong> to share with your whole group — each person opens it, selects their own name, and draws a unique match that never repeats.
+      </p>
+
+      <label class="lbl" for="eventNameIn">Christmas Event Name</label>
+      <input id="eventNameIn" placeholder="e.g. Family Christmas Santa 2026" maxlength="60">
+
+      <label class="lbl" for="eventNoteIn">Gift Budget / Exchange Note (optional)</label>
+      <input id="eventNoteIn" placeholder="e.g. Budget $25 • Open gifts Dec 25!" maxlength="140">
+
+      <label class="lbl" for="personIn">Add People (type one name or paste comma/line separated)</label>
+      <div class="row">
+        <input id="personIn" placeholder="Type a name and press Add" maxlength="200" autocomplete="off">
+        <button id="addPersonBtn" type="button">Add</button>
+      </div>
+      <p class="msg" id="createErr"></p>
+
+      <div class="chips" id="setupChips"></div>
+      <p class="muted" id="setupCount" style="margin-top:10px"></p>
+
+      <button id="createRoomBtn" class="full btn-green" type="button" disabled>
+        🎄 Create Draw &amp; Get One Shared Link
+      </button>
+    </div>
+
+    <div class="card hide" id="recentAdminCard">
+      <h2>📌 Your Recent Christmas Event</h2>
+      <p class="muted" style="margin-top:0">You created an event on this device earlier.</p>
+      <a id="recentAdminLink" class="btn btn-gold full" href="#">Open Shared / Admin Link</a>
+    </div>
+  </section>
+
+  <!-- VIEW 1B: STATIC ADMIN LINK READY (GITHUB PAGES MODE) -->
+  <section id="staticReadyView" class="hide">
+    <div class="card">
+      <h2>🔗 One Link for Everyone</h2>
+      <p class="muted" style="margin-top:0">
+        Send this <strong>same single link</strong> to everyone in your group. Every person selects their own name first, then draws their unique Secret Santa match (guaranteed no repeats and nobody gets themselves).
+      </p>
+      <div class="link-box" id="staticLinkBox"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="copyStaticBtn" type="button" style="flex:1">📋 Copy Group Link</button>
+        <a id="waStaticBtn" class="btn btn-green" target="_blank" rel="noopener" style="flex:1">💬 Share on WhatsApp</a>
+      </div>
+      <button id="openStaticPlayerBtn" class="full btn-gold" type="button">🎅 Open Draw Page (to pick your own name)</button>
+      <button id="newStaticEventBtn" class="full btn-ghost" type="button">🔄 Create Another Event</button>
+      <p class="muted" id="fileWarn" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SERVER ADMIN DASHBOARD -->
+  <section id="adminView" class="hide">
+    <div class="card">
+      <h2>🔗 One Link for Everyone</h2>
+      <p class="muted" style="margin-top:0">Send this <strong>same link</strong> to everyone in your group. Each person will select their own name and draw once.</p>
+      <div class="link-box" id="sharedLinkBox"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="copySharedBtn" type="button" style="flex:1">📋 Copy Group Link</button>
+        <a id="waSharedBtn" class="btn btn-green" target="_blank" rel="noopener" style="flex:1">💬 Share on WhatsApp</a>
+      </div>
+      <button id="openPlayerBtn" class="full btn-ghost" type="button">🎅 Open Participant Draw Page (if you are also playing)</button>
+    </div>
+
+    <div class="card">
+      <h2>🛠️ Organizer Dashboard</h2>
+      <p class="muted" style="margin-top:0">Keep this admin link private so only you can manage the draw. Secret matches stay hidden even from you!</p>
+      <div class="link-box" id="adminLinkBox"></div>
+      <button id="copyAdminBtn" class="btn-ghost full" type="button" style="margin-top:4px">🔑 Copy Private Admin Link</button>
+
+      <div class="prog-wrap" style="margin-top:16px">
+        <div class="prog-head">
+          <span>Draw Progress</span>
+          <span id="adminProgText">0 / 0 drawn</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="adminProgFill"></div></div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <input id="lateNameIn" placeholder="Add another person" maxlength="40" autocomplete="off">
+        <button id="lateAddBtn" type="button" class="btn-gold">Add</button>
+      </div>
+      <p class="msg" id="adminMsg"></p>
+
+      <ul class="admin-list" id="adminList"></ul>
+
+      <button id="resetRoomBtn" class="full btn-ghost" type="button" style="margin-top:16px;border-color:rgba(201,42,55,0.5);color:#ff9ba3">
+        🔄 Reset &amp; Reshuffle Everyone
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PARTICIPANT SHARED ROOM -->
+  <section id="playerView" class="hide">
+    <div class="banner-saved hide" id="savedBanner">
+      <div>
+        <strong id="savedBannerText">Welcome back!</strong>
+        <div class="muted">Your match is saved on this device.</div>
+      </div>
+      <button id="savedBannerBtn" type="button" class="btn-gold mini-btn">View Match</button>
+    </div>
+
+    <!-- Step 1: Select your own name -->
+    <div class="card" id="stepSelect">
+      <h2>Step 1: Select Your Own Name</h2>
+      <p class="muted" style="margin-top:0">Tap your own name below, then draw your Secret Santa match. Each person gets a unique name that never repeats.</p>
+
+      <div class="prog-wrap" id="playerProgWrap">
+        <div class="prog-head">
+          <span>Draw Progress</span>
+          <span id="playerProgText">0 / 0 drawn</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="playerProgFill"></div></div>
+      </div>
+
+      <div class="name-grid" id="nameGrid"></div>
+      <div class="err-banner hide" id="selectErr" role="alert">
+        <span id="selectErrText"></span>
+        <button id="selectErrPinBtn" type="button" class="btn-ghost mini-btn hide">Enter my PIN</button>
+      </div>
+    </div>
+
+    <!-- Step 2A: First-time draw -->
+    <div class="card hide" id="stepDraw">
+      <button class="btn-ghost mini-btn" id="backFromDraw" type="button">← Back to names</button>
+      <div class="reveal-box">
+        <div class="gift-icon">🎁</div>
+        <h2 style="margin-top:10px" id="drawHello">Hello!</h2>
+        <p class="muted" id="drawSub">Confirm you are this person, then draw your Secret Santa match!</p>
+        <div id="pinCreateWrap">
+          <input id="drawPinIn" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+        </div>
+        <p class="msg" id="drawErr"></p>
+        <button id="drawNowBtn" class="full btn-green" type="button" style="margin-top:14px;font-size:16px">
+          🎄 Draw My Secret Santa!
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2B: Already drawn -> enter PIN (server mode) -->
+    <div class="card hide" id="stepPin">
+      <button class="btn-ghost mini-btn" id="backFromPin" type="button">← Back to names</button>
+      <div class="reveal-box">
+        <div style="font-size:44px">🔒</div>
+        <h2 style="margin-top:8px" id="pinHello">Already Drawn</h2>
+        <p class="muted">Enter your 4-digit PIN to view your Secret Santa match.</p>
+        <input id="checkPinIn" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+        <p class="msg" id="pinErr"></p>
+        <button id="unlockPinBtn" class="full btn-gold" type="button" style="margin-top:14px">
+          🔓 View My Match
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Reveal -->
+    <div class="card hide" id="stepReveal">
+      <button class="btn-ghost mini-btn" id="backFromReveal" type="button">← All participants</button>
+      <div class="reveal-box">
+        <div class="gift-icon">🎅</div>
+        <p class="muted" id="revealGreeting" style="margin:8px 0 0">Merry Christmas!</p>
+        <p style="margin:4px 0 0;font-weight:600">You are the Secret Santa for:</p>
+        <div class="target-name" id="revealTarget">🎁 Tap to Reveal</div>
+        <button id="toggleRevealBtn" class="full btn-gold" type="button">👀 Reveal Name</button>
+        <p class="muted" id="revealFootNote" style="margin-top:12px">Shhh! Keep it a Christmas secret! No two people can get the same name.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERROR VIEW -->
+  <section id="errorView" class="hide">
+    <div class="card" style="text-align:center">
+      <h2>❄️ Link Not Found</h2>
+      <p class="muted" id="errorText">This Christmas Secret Santa link is invalid or expired.</p>
+      <a class="btn btn-green full" id="newFromErrorBtn" href="#">🎄 Create a New Christmas Draw</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>🎄 Christmas Secret Santa • </span>
+    <a id="footerHomeLink" href="#">Start a new event</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  // Falling snow
+  (function initSnow() {
+    const canvas = $("snow");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let w = 0, h = 0;
+    const flakes = [];
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    const count = Math.min(70, Math.floor(window.innerWidth / 16));
+    for (let i = 0; i < count; i++) {
+      flakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.6,
+        s: 0.4 + Math.random() * 1.1,
+        d: Math.random() * Math.PI * 2
+      });
+    }
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        f.y += f.s;
+        f.x += Math.sin(f.d += 0.01) * 0.35;
+        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w + 5) f.x = -5;
+        if (f.x < -5) f.x = w + 5;
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  function baseOriginPath() {
+    if (location.protocol === "file:") return location.href.split("#")[0].split("?")[0];
+    return location.origin + location.pathname;
+  }
+
+  $("footerHomeLink").href = baseOriginPath();
+  $("newFromErrorBtn").href = baseOriginPath();
+
+  function sharedRoomUrl(roomId) {
+    return baseOriginPath() + "?room=" + encodeURIComponent(roomId);
+  }
+  function adminRoomUrl(roomId, token) {
+    return baseOriginPath() + "?room=" + encodeURIComponent(roomId) + "&admin=" + encodeURIComponent(token);
+  }
+
+  // Obfuscated base64url encoder/decoder for static GitHub Pages mode (#s=...)
+  function bytesToB64u(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function b64uToBytes(str) {
+    let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function encodeStaticPayload(obj) {
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+    const key = new Uint8Array(4);
+    (window.crypto || window.msCrypto).getRandomValues(key);
+    const masked = new Uint8Array(4 + jsonBytes.length);
+    masked.set(key, 0);
+    for (let i = 0; i < jsonBytes.length; i++) {
+      masked[4 + i] = jsonBytes[i] ^ key[i % 4] ^ ((i * 31) & 0xff);
+    }
+    return bytesToB64u(masked);
+  }
+  function decodeStaticPayload(token) {
+    const masked = b64uToBytes(token);
+    if (masked.length < 6) throw new Error("Invalid token");
+    const key = masked.slice(0, 4);
+    const plain = new Uint8Array(masked.length - 4);
+    for (let i = 0; i < plain.length; i++) {
+      plain[i] = masked[4 + i] ^ key[i % 4] ^ ((i * 31) & 0xff);
+    }
+    const obj = JSON.parse(new TextDecoder().decode(plain));
+    if (!obj || !Array.isArray(obj.p) || !Array.isArray(obj.t) || obj.p.length < 3 || obj.p.length !== obj.t.length) {
+      throw new Error("Invalid event payload");
+    }
+    return obj;
+  }
+
+  function makeCycleDerangement(count) {
+    const order = [];
+    for (let i = 0; i < count; i++) order.push(i);
+    const rand = new Uint32Array(count);
+    (window.crypto || window.msCrypto).getRandomValues(rand);
+    for (let i = count - 1; i > 0; i--) {
+      const j = rand[i] % (i + 1);
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+    }
+    const targets = new Array(count);
+    for (let i = 0; i < count; i++) {
+      targets[order[i]] = order[(i + 1) % count];
+    }
+    return targets;
+  }
+
+  async function api(url, method, body) {
+    const opts = { method: method || "GET", headers: {} };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(url, opts);
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const err = new Error(data.message || "Request failed");
+      err.code = data.error || "ERROR";
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function detectBackend() {
+    if (location.protocol === "file:") return false;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
+    try {
+      const res = await fetch("/api/health", { signal: ctrl ? ctrl.signal : undefined, cache: "no-store" });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return !!(data && data.ok);
+    } catch (_) {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function copyText(text, btn) {
+    const old = btn.textContent;
+    const done = () => {
+      btn.textContent = "✅ Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => fallback());
+    } else {
+      fallback();
+    }
+    function fallback() {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function storageKeyClaim(roomId) { return "xmas_santa_claim_" + roomId; }
+  function loadClaim(roomId) {
+    try { return JSON.parse(localStorage.getItem(storageKeyClaim(roomId)) || "null"); } catch (_) { return null; }
+  }
+  function saveClaim(roomId, obj) {
+    try { localStorage.setItem(storageKeyClaim(roomId), JSON.stringify(obj)); } catch (_) {}
+  }
+
+  // Boot
+  (async function boot() {
+    const params = new URLSearchParams(location.search);
+    const roomId = params.get("room");
+    const adminToken = params.get("admin");
+    const hashStr = location.hash || "";
+    const hashParams = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
+    const staticToken = hashParams.get("s");
+
+    if (staticToken) {
+      initStaticPlayerView(staticToken);
+      return;
+    }
+
+    const hasBackend = await detectBackend();
+
+    if (roomId && adminToken) {
+      if (hasBackend) {
+        initAdminView(roomId, adminToken);
+      } else {
+        $("errorView").classList.remove("hide");
+        $("errorText").textContent = "This room link requires the Python backend server. On GitHub Pages, create your draw here to get a static shared link.";
+      }
+      return;
+    }
+
+    if (roomId) {
+      if (hasBackend) {
+        initServerPlayerView(roomId);
+      } else {
+        $("errorView").classList.remove("hide");
+        $("errorText").textContent = "This room link requires the Python backend server. On GitHub Pages, create your draw here to get a static shared link.";
+      }
+      return;
+    }
+
+    initCreateView(hasBackend);
+  })();
+
+  window.addEventListener("hashchange", () => {
+    location.reload();
+  });
+
+  // ---------------- VIEW 1: CREATE ROOM ----------------
+  function initCreateView(hasBackend) {
+    $("createView").classList.remove("hide");
+
+    try {
+      const recent = JSON.parse(localStorage.getItem("xmas_santa_recent_admin") || "null");
+      if (recent && recent.url) {
+        $("recentAdminCard").classList.remove("hide");
+        $("recentAdminLink").href = recent.url;
+        $("recentAdminLink").textContent = "Open: " + (recent.eventName || "Recent Christmas Draw");
+      }
+    } catch (_) {}
+
+    const names = [];
+
+    function renderSetup() {
+      const box = $("setupChips");
+      box.innerHTML = "";
+      names.forEach((n, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        const txt = document.createElement("span");
+        txt.textContent = "🎅 " + n;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "✕";
+        rm.title = "Remove " + n;
+        rm.onclick = () => { names.splice(idx, 1); renderSetup(); };
+        chip.appendChild(txt);
+        chip.appendChild(rm);
+        box.appendChild(chip);
+      });
+      $("setupCount").textContent = names.length + (names.length === 1 ? " person" : " people") + " added (minimum 3 needed)";
+      $("createRoomBtn").disabled = names.length < 3;
+    }
+
+    function addFromInput() {
+      $("createErr").textContent = "";
+      const raw = $("personIn").value;
+      const parts = raw.split(/[\n,;]+/).map((s) => s.trim().replace(/\s+/g, " ")).filter(Boolean);
+      if (!parts.length) return;
+      let dup = 0;
+      for (const p of parts) {
+        if (names.length >= 100) break;
+        if (names.some((x) => x.toLowerCase() === p.toLowerCase())) {
+          dup++;
+          continue;
+        }
+        names.push(p.slice(0, 40));
+      }
+      if (dup && parts.length === 1) {
+        $("createErr").textContent = "That name is already added.";
+      } else if (dup) {
+        $("createErr").textContent = dup + " duplicate name(s) skipped.";
+      }
+      $("personIn").value = "";
+      renderSetup();
+      $("personIn").focus();
+    }
+
+    $("addPersonBtn").onclick = addFromInput;
+    $("personIn").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addFromInput(); }
+    };
+
+    $("createRoomBtn").onclick = async () => {
+      $("createErr").textContent = "";
+      const eventName = $("eventNameIn").value.trim() || "Christmas Secret Santa";
+      const note = $("eventNoteIn").value.trim();
+
+      if (hasBackend) {
+        const btn = $("createRoomBtn");
+        btn.disabled = true;
+        btn.textContent = "🎄 Creating your Christmas Draw...";
+        try {
+          const res = await api("/api/rooms", "POST", { eventName, note, participants: names });
+          const url = adminRoomUrl(res.roomId, res.adminToken);
+          try {
+            localStorage.setItem("xmas_santa_recent_admin", JSON.stringify({ url, eventName: res.eventName }));
+          } catch (_) {}
+          location.href = url;
+          return;
+        } catch (err) {
+          $("createErr").textContent = err.message;
+          btn.disabled = names.length < 3;
+          btn.textContent = "🎄 Create Draw & Get One Shared Link";
+          return;
+        }
+      }
+
+      // Static / GitHub Pages mode
+      const targets = makeCycleDerangement(names.length);
+      const idBytes = new Uint8Array(6);
+      (window.crypto || window.msCrypto).getRandomValues(idBytes);
+      const roomId = "gh-" + bytesToB64u(idBytes);
+      const payload = { v: 1, id: roomId, e: eventName, n: note, p: names.slice(), t: targets };
+      const token = encodeStaticPayload(payload);
+      const url = baseOriginPath() + "#s=" + token;
+
+      try {
+        localStorage.setItem("xmas_santa_recent_admin", JSON.stringify({ url, eventName }));
+      } catch (_) {}
+
+      showStaticReady(url, eventName);
+    };
+
+    function showStaticReady(url, eventName) {
+      $("createView").classList.add("hide");
+      $("staticReadyView").classList.remove("hide");
+      $("pageTitle").textContent = "🎅 " + eventName;
+      $("pageSub").textContent = "Your Christmas Secret Santa link is ready to share!";
+      $("staticLinkBox").textContent = url;
+      $("copyStaticBtn").onclick = () => copyText(url, $("copyStaticBtn"));
+      $("waStaticBtn").href = "https://wa.me/?text=" + encodeURIComponent(
+        "🎄 " + eventName + "!\nOpen this link, select your own name, and draw your Secret Santa:\n" + url
+      );
+      $("openStaticPlayerBtn").onclick = () => {
+        location.hash = "s=" + url.split("#s=")[1];
+        location.reload();
+      };
+      $("newStaticEventBtn").onclick = () => {
+        $("staticReadyView").classList.add("hide");
+        $("createView").classList.remove("hide");
+        $("pageTitle").textContent = "🎅 Christmas Secret Santa";
+        $("pageSub").textContent = "One shared link for everyone. Pick your name & draw once!";
+      };
+      if (location.protocol === "file:") {
+        $("fileWarn").textContent = "Tip: You opened this as a local file. Upload index.html to GitHub Pages first, then create the link from your https://...github.io URL so everyone can open it!";
+      } else {
+        $("fileWarn").textContent = "";
+      }
+    }
+
+    renderSetup();
+  }
+
+  // ---------------- STATIC PLAYER VIEW (GITHUB PAGES) ----------------
+  function initStaticPlayerView(token) {
+    let data;
+    try {
+      data = decodeStaticPayload(token);
+    } catch (_) {
+      $("errorView").classList.remove("hide");
+      $("errorText").textContent = "This Christmas Secret Santa link is invalid or incomplete.";
+      return;
+    }
+
+    const roomId = data.id || "static";
+    const storageKey = "xmas_static_drawn_" + roomId;
+    function getDrawnMap() {
+      try { return JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) { return {}; }
+    }
+    function setDrawnIdx(idx) {
+      const m = getDrawnMap();
+      m[String(idx)] = true;
+      try { localStorage.setItem(storageKey, JSON.stringify(m)); } catch (_) {}
+    }
+
+    let selectedIdx = null;
+    let currentRecipient = "";
+    let revealed = false;
+
+    function showStep(stepId) {
+      ["stepSelect", "stepDraw", "stepPin", "stepReveal"].forEach((id) => {
+        $(id).classList.toggle("hide", id !== stepId);
+      });
+    }
+
+    function updateRevealDisplay() {
+      if (revealed) {
+        $("revealTarget").textContent = "🎁 " + currentRecipient;
+        $("toggleRevealBtn").textContent = "🙈 Hide Name";
+      } else {
+        $("revealTarget").textContent = "••••••••";
+        $("toggleRevealBtn").textContent = "👀 Reveal Name";
+      }
+    }
+
+    function openReveal(participantName, recipientName, startShown) {
+      currentRecipient = recipientName;
+      revealed = !!startShown;
+      $("revealGreeting").textContent = "🎄 Merry Christmas, " + participantName + "!";
+      updateRevealDisplay();
+      showStep("stepReveal");
+    }
+
+    $("toggleRevealBtn").onclick = () => {
+      revealed = !revealed;
+      updateRevealDisplay();
+    };
+
+    function renderGrid() {
+      $("playerView").classList.remove("hide");
+      $("pageTitle").textContent = "🎅 " + (data.e || "Christmas Secret Santa");
+      $("pageSub").textContent = "Select your own name below, then draw your Christmas match!";
+      if (data.n) {
+        $("eventNotePill").textContent = "🎁 " + data.n;
+        $("eventNotePill").classList.remove("hide");
+      }
+
+      const drawnMap = getDrawnMap();
+      $("playerProgWrap").classList.add("hide");
+      $("savedBanner").classList.add("hide");
+      $("selectErr").classList.add("hide");
+      $("selectErrPinBtn").classList.add("hide");
+      $("revealFootNote").textContent = "📸 Remember or screenshot your match! Once you go back, this name is locked as already chosen.";
+
+      const grid = $("nameGrid");
+      grid.innerHTML = "";
+      data.p.forEach((name, idx) => {
+        const isDrawnOnDevice = !!drawnMap[String(idx)];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "name-card" + (isDrawnOnDevice ? " drawn" : "");
+        if (isDrawnOnDevice) btn.style.opacity = "0.75";
+        const nSpan = document.createElement("span");
+        nSpan.className = "pname";
+        nSpan.textContent = (isDrawnOnDevice ? "🔒 " : "🎅 ") + name;
+        const sSpan = document.createElement("span");
+        sSpan.className = "pstat";
+        sSpan.textContent = isDrawnOnDevice ? "Already chosen" : "Tap to draw";
+        btn.appendChild(nSpan);
+        btn.appendChild(sSpan);
+        btn.onclick = () => {
+          if (isDrawnOnDevice) {
+            $("selectErrText").textContent = "⚠️ \"" + name + "\" has already been chosen! Please select your own name.";
+            $("selectErrPinBtn").classList.add("hide");
+            $("selectErr").classList.remove("hide");
+            return;
+          }
+          $("selectErr").classList.add("hide");
+          selectedIdx = idx;
+          $("pinCreateWrap").classList.add("hide");
+          $("drawHello").textContent = "Hello, " + name + "! 🎄";
+          $("drawSub").textContent = "Make sure you selected your own name (" + name + "). Tap below to draw your Secret Santa!";
+          $("drawNowBtn").textContent = "🎄 Draw My Secret Santa!";
+          $("drawErr").textContent = "";
+          showStep("stepDraw");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    $("backFromDraw").onclick = () => { showStep("stepSelect"); renderGrid(); };
+    $("backFromReveal").onclick = () => { showStep("stepSelect"); renderGrid(); };
+
+    $("drawNowBtn").onclick = () => {
+      if (selectedIdx === null) return;
+      const giver = data.p[selectedIdx];
+      const target = data.p[data.t[selectedIdx]];
+      setDrawnIdx(selectedIdx);
+      openReveal(giver, target, true);
+    };
+
+    renderGrid();
+  }
+
+  // ---------------- SERVER ADMIN DASHBOARD ----------------
+  async function initAdminView(roomId, token) {
+    let resetArmed = false;
+
+    async function refresh() {
+      try {
+        const data = await api("/api/rooms/" + encodeURIComponent(roomId) + "/admin?token=" + encodeURIComponent(token));
+        $("adminView").classList.remove("hide");
+        $("pageTitle").textContent = "🎅 " + data.eventName;
+        $("pageSub").textContent = "Organizer Dashboard — share the one group link below!";
+        if (data.note) {
+          $("eventNotePill").textContent = "🎁 " + data.note;
+          $("eventNotePill").classList.remove("hide");
+        }
+
+        const sUrl = sharedRoomUrl(roomId);
+        const aUrl = adminRoomUrl(roomId, token);
+        $("sharedLinkBox").textContent = sUrl;
+        $("adminLinkBox").textContent = aUrl;
+        $("copySharedBtn").onclick = () => copyText(sUrl, $("copySharedBtn"));
+        $("copyAdminBtn").onclick = () => copyText(aUrl, $("copyAdminBtn"));
+        $("waSharedBtn").href = "https://wa.me/?text=" + encodeURIComponent(
+          "🎄 " + data.eventName + "!\nOpen this link, select your own name, and draw your Secret Santa:\n" + sUrl
+        );
+        $("openPlayerBtn").onclick = () => { location.href = sUrl; };
+
+        const pct = data.totalCount ? Math.round((data.drawnCount / data.totalCount) * 100) : 0;
+        $("adminProgText").textContent = data.drawnCount + " / " + data.totalCount + " drawn";
+        $("adminProgFill").style.width = pct + "%";
+
+        const ul = $("adminList");
+        ul.innerHTML = "";
+        data.participants.forEach((p) => {
+          const li = document.createElement("li");
+          const left = document.createElement("div");
+          left.innerHTML = "<strong></strong>";
+          left.querySelector("strong").textContent = p.name;
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.alignItems = "center";
+          right.style.gap = "8px";
+
+          const tag = document.createElement("span");
+          tag.className = "status-tag" + (p.drawn ? " done" : "");
+          tag.textContent = p.pinReset ? "🔑 PIN unlocked" : (p.drawn ? "🎁 Drawn" : "⏳ Waiting");
+          right.appendChild(tag);
+
+          if (p.drawn && !p.pinReset) {
+            const uBtn = document.createElement("button");
+            uBtn.type = "button";
+            uBtn.className = "btn-ghost mini-btn";
+            uBtn.textContent = "Unlock PIN";
+            uBtn.onclick = async () => {
+              $("adminMsg").textContent = "";
+              $("adminMsg").className = "msg";
+              try {
+                await api("/api/rooms/" + encodeURIComponent(roomId) + "/admin/unlock", "POST", {
+                  token,
+                  participantId: p.id
+                });
+                $("adminMsg").className = "msg ok";
+                $("adminMsg").textContent = p.name + "’s PIN is unlocked (their Secret Santa match stays the same).";
+                refresh();
+              } catch (e) {
+                $("adminMsg").textContent = e.message;
+              }
+            };
+            right.appendChild(uBtn);
+          }
+
+          li.appendChild(left);
+          li.appendChild(right);
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        $("errorView").classList.remove("hide");
+        $("errorText").textContent = err.message;
+      }
+    }
+
+    $("lateAddBtn").onclick = async () => {
+      const name = $("lateNameIn").value.trim();
+      $("adminMsg").textContent = "";
+      $("adminMsg").className = "msg";
+      if (!name) return;
+      try {
+        await api("/api/rooms/" + encodeURIComponent(roomId) + "/admin/add", "POST", { token, name });
+        $("lateNameIn").value = "";
+        $("adminMsg").className = "msg ok";
+        $("adminMsg").textContent = "Added " + name + " to the draw!";
+        refresh();
+      } catch (e) {
+        $("adminMsg").textContent = e.message;
+      }
+    };
+    $("lateNameIn").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("lateAddBtn").click(); }
+    };
+
+    $("resetRoomBtn").onclick = async () => {
+      const btn = $("resetRoomBtn");
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = "⚠️ Tap again to erase all draws & reshuffle";
+        setTimeout(() => {
+          resetArmed = false;
+          btn.textContent = "🔄 Reset & Reshuffle Everyone";
+        }, 3500);
+        return;
+      }
+      resetArmed = false;
+      btn.textContent = "🔄 Reset & Reshuffle Everyone";
+      try {
+        await api("/api/rooms/" + encodeURIComponent(roomId) + "/admin/reset", "POST", { token });
+        try { localStorage.removeItem(storageKeyClaim(roomId)); } catch (_) {}
+        $("adminMsg").className = "msg ok";
+        $("adminMsg").textContent = "All draws reset and reshuffled!";
+        refresh();
+      } catch (e) {
+        $("adminMsg").className = "msg";
+        $("adminMsg").textContent = e.message;
+      }
+    };
+
+    await refresh();
+  }
+
+  // ---------------- SERVER PLAYER VIEW ----------------
+  async function initServerPlayerView(roomId) {
+    let roomData = null;
+    let selected = null;
+    let currentRecipient = null;
+    let revealed = false;
+
+    function showStep(stepId) {
+      ["stepSelect", "stepDraw", "stepPin", "stepReveal"].forEach((id) => {
+        $(id).classList.toggle("hide", id !== stepId);
+      });
+    }
+
+    function openReveal(participantName, recipientName, startShown) {
+      currentRecipient = recipientName;
+      revealed = !!startShown;
+      $("revealGreeting").textContent = "🎄 Merry Christmas, " + participantName + "!";
+      updateRevealDisplay();
+      showStep("stepReveal");
+    }
+
+    function updateRevealDisplay() {
+      if (revealed) {
+        $("revealTarget").textContent = "🎁 " + currentRecipient;
+        $("toggleRevealBtn").textContent = "🙈 Hide Name";
+      } else {
+        $("revealTarget").textContent = "••••••••";
+        $("toggleRevealBtn").textContent = "👀 Reveal Name";
+      }
+    }
+
+    $("toggleRevealBtn").onclick = () => {
+      revealed = !revealed;
+      updateRevealDisplay();
+    };
+
+    async function loadRoom() {
+      const data = await api("/api/rooms/" + encodeURIComponent(roomId));
+      roomData = data;
+      $("playerView").classList.remove("hide");
+      $("pageTitle").textContent = "🎅 " + data.eventName;
+      $("pageSub").textContent = "Select your own name below, then draw your Christmas match!";
+      if (data.note) {
+        $("eventNotePill").textContent = "🎁 " + data.note;
+        $("eventNotePill").classList.remove("hide");
+      }
+
+      const pct = data.totalCount ? Math.round((data.drawnCount / data.totalCount) * 100) : 0;
+      $("playerProgText").textContent = data.drawnCount + " / " + data.totalCount + " drawn";
+      $("playerProgFill").style.width = pct + "%";
+
+      const saved = loadClaim(roomId);
+      const savedStillValid = saved && data.participants.some((p) => p.id === saved.participantId && p.drawn && !p.pinReset);
+      if (savedStillValid) {
+        $("savedBanner").classList.remove("hide");
+        $("savedBannerText").textContent = "Welcome back, " + saved.participantName + "!";
+        $("savedBannerBtn").onclick = async () => {
+          try {
+            const res = await api("/api/rooms/" + encodeURIComponent(roomId) + "/reveal", "POST", {
+              participantId: saved.participantId,
+              claimToken: saved.claimToken
+            });
+            openReveal(res.participantName, res.recipientName, false);
+          } catch (_) {
+            const p = roomData.participants.find((x) => x.id === saved.participantId);
+            if (p) selectParticipant(p);
+          }
+        };
+      } else {
+        $("savedBanner").classList.add("hide");
+      }
+
+      $("selectErr").classList.add("hide");
+      $("selectErrPinBtn").classList.add("hide");
+      const grid = $("nameGrid");
+      grid.innerHTML = "";
+      data.participants.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "name-card" + (p.drawn ? " drawn" : "");
+        const nSpan = document.createElement("span");
+        nSpan.className = "pname";
+        nSpan.textContent = (p.drawn ? "🔒 " : "🎅 ") + p.name;
+        const sSpan = document.createElement("span");
+        sSpan.className = "pstat";
+        sSpan.textContent = p.pinReset ? "🔑 Tap to set new PIN" : (p.drawn ? "Already chosen" : "Tap to draw");
+        btn.appendChild(nSpan);
+        btn.appendChild(sSpan);
+        btn.onclick = () => {
+          if (p.drawn && !p.pinReset) {
+            const savedNow = loadClaim(roomId);
+            if (!(savedNow && savedNow.participantId === p.id && savedNow.claimToken)) {
+              $("selectErrText").textContent = "⚠️ \"" + p.name + "\" has already been chosen! Please select your own name.";
+              $("selectErrPinBtn").classList.remove("hide");
+              $("selectErrPinBtn").onclick = () => selectParticipant(p);
+              $("selectErr").classList.remove("hide");
+              return;
+            }
+          }
+          $("selectErr").classList.add("hide");
+          selectParticipant(p);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    async function selectParticipant(p) {
+      selected = p;
+      const saved = loadClaim(roomId);
+
+      if (p.drawn && !p.pinReset && saved && saved.participantId === p.id && saved.claimToken) {
+        try {
+          const res = await api("/api/rooms/" + encodeURIComponent(roomId) + "/reveal", "POST", {
+            participantId: p.id,
+            claimToken: saved.claimToken
+          });
+          openReveal(res.participantName, res.recipientName, false);
+          return;
+        } catch (_) {}
+      }
+
+      if (!p.drawn || p.pinReset) {
+        $("pinCreateWrap").classList.remove("hide");
+        $("drawHello").textContent = "Hello, " + p.name + "! 🎄";
+        $("drawSub").textContent = p.pinReset
+          ? "The organizer unlocked your PIN. Pick a new 4-digit PIN to see your match."
+          : "Confirm you are " + p.name + " and choose a 4-digit PIN (e.g. 1234) so only you can view your match again.";
+        $("drawNowBtn").textContent = p.pinReset ? "🔓 Save PIN & View My Match" : "🎄 Draw My Secret Santa!";
+        $("drawPinIn").value = "";
+        $("drawErr").textContent = "";
+        showStep("stepDraw");
+        $("drawPinIn").focus();
+      } else {
+        $("pinHello").textContent = p.name + " Already Drew 🎁";
+        $("checkPinIn").value = "";
+        $("pinErr").textContent = "";
+        showStep("stepPin");
+        $("checkPinIn").focus();
+      }
+    }
+
+    $("backFromDraw").onclick = () => { showStep("stepSelect"); loadRoom().catch(() => {}); };
+    $("backFromPin").onclick = () => { showStep("stepSelect"); loadRoom().catch(() => {}); };
+    $("backFromReveal").onclick = () => { showStep("stepSelect"); loadRoom().catch(() => {}); };
+
+    $("drawNowBtn").onclick = async () => {
+      if (!selected) return;
+      const pin = $("drawPinIn").value.trim();
+      $("drawErr").textContent = "";
+      if (!/^\d{4}$/.test(pin)) {
+        $("drawErr").textContent = "Please enter a 4-digit number PIN (e.g. 1234).";
+        return;
+      }
+      const btn = $("drawNowBtn");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/rooms/" + encodeURIComponent(roomId) + "/draw", "POST", {
+          participantId: selected.id,
+          pin
+        });
+        saveClaim(roomId, {
+          participantId: res.participantId,
+          participantName: res.participantName,
+          claimToken: res.claimToken
+        });
+        openReveal(res.participantName, res.recipientName, true);
+      } catch (err) {
+        $("drawErr").textContent = err.message;
+        if (err.code === "ALREADY_DRAWN") {
+          await loadRoom().catch(() => {});
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    $("drawPinIn").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("drawNowBtn").click(); }
+    };
+
+    $("unlockPinBtn").onclick = async () => {
+      if (!selected) return;
+      const pin = $("checkPinIn").value.trim();
+      $("pinErr").textContent = "";
+      if (!/^\d{4}$/.test(pin)) {
+        $("pinErr").textContent = "Enter your 4-digit PIN.";
+        return;
+      }
+      const btn = $("unlockPinBtn");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/rooms/" + encodeURIComponent(roomId) + "/reveal", "POST", {
+          participantId: selected.id,
+          pin
+        });
+        saveClaim(roomId, {
+          participantId: res.participantId,
+          participantName: res.participantName,
+          claimToken: res.claimToken
+        });
+        openReveal(res.participantName, res.recipientName, false);
+      } catch (err) {
+        $("pinErr").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    $("checkPinIn").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("unlockPinBtn").click(); }
+    };
+
+    try {
+      await loadRoom();
+    } catch (err) {
+      $("errorView").classList.remove("hide");
+      $("errorText").textContent = err.message;
+    }
+  }
+})();
+</script>
+</body>
+</html>

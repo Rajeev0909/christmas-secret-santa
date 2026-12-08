@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: christmas-secret-santa
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SANTA_DB_PATH
+        value: /tmp/santa.db

@@ -1,0 +1,9 @@
+{
+  "name": "christmas-secret-santa",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/database": "latest",
+    "@netlify/functions": "latest"
+  }
+}
